@@ -1,0 +1,78 @@
+name: Deploy portfolio builder to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Straw-Hat-Portfolio-Builder-GitHub.zip"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Extract application archive
+        run: |
+          set -euo pipefail
+          mkdir -p extracted site
+          unzip -q "Straw-Hat-Portfolio-Builder-GitHub.zip" -d extracted
+
+          APP_HTML="$(find extracted -type f \( -iname 'index.html' -o -iname '*portfolio*builder*.html' \) | head -n 1)"
+          if [ -z "$APP_HTML" ]; then
+            APP_HTML="$(find extracted -type f -iname '*.html' | head -n 1)"
+          fi
+          if [ -z "$APP_HTML" ]; then
+            echo "No HTML application file was found in the project ZIP."
+            exit 1
+          fi
+
+          APP_DIR="$(dirname "$APP_HTML")"
+          cp -a "$APP_DIR"/. site/
+          if [ ! -f site/index.html ]; then
+            cp "$APP_HTML" site/index.html
+          fi
+
+          mkdir -p site/assets
+          BANNER="$(find extracted -type f \( -iname 'hero-banner.png' -o -iname '*portfolio*adventure*.png' \) | head -n 1)"
+          if [ -n "$BANNER" ]; then
+            cp "$BANNER" site/assets/hero-banner.png
+          else
+            echo "Banner image was not found in the archive."
+            exit 1
+          fi
+
+          touch site/.nojekyll
+          test -s site/index.html
+          test -s site/assets/hero-banner.png
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
