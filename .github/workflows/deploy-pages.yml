@@ -4,12 +4,13 @@ on:
   push:
     branches: [main]
     paths:
-      - "Straw-Hat-Portfolio-Builder-GitHub.zip"
+      - "index.html"
+      - "assets/**"
       - ".github/workflows/deploy-pages.yml"
   workflow_dispatch:
 
 permissions:
-  contents: write
+  contents: read
   pages: write
   id-token: write
 
@@ -24,62 +25,15 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Identify deployment
-        run: echo "Preparing Straw Hat Portfolio Builder for GitHub Pages"
-
-      - name: Extract application archive
+      - name: Prepare static site
         run: |
           set -euo pipefail
-          mkdir -p extracted site
-          unzip -q "Straw-Hat-Portfolio-Builder-GitHub.zip" -d extracted
-
-          APP_HTML="$(find extracted -type f \( -iname 'index.html' -o -iname '*portfolio*builder*.html' \) | head -n 1)"
-          if [ -z "$APP_HTML" ]; then
-            APP_HTML="$(find extracted -type f -iname '*.html' | head -n 1)"
-          fi
-          if [ -z "$APP_HTML" ]; then
-            echo "No HTML application file was found in the project ZIP."
-            exit 1
-          fi
-
-          APP_DIR="$(dirname "$APP_HTML")"
-          cp -a "$APP_DIR"/. site/
-          if [ ! -f site/index.html ]; then
-            cp "$APP_HTML" site/index.html
-          fi
-
-          mkdir -p site/assets
-          BANNER="$(find extracted -type f \( -iname 'hero-banner.png' -o -iname '*portfolio*adventure*.png' \) | head -n 1)"
-          if [ -n "$BANNER" ]; then
-            cp "$BANNER" site/assets/hero-banner.png
-          else
-            echo "Banner image was not found in the archive."
-            exit 1
-          fi
-
+          test -s index.html
+          test -s assets/hero-banner.png
+          mkdir -p site
+          cp index.html site/index.html
+          cp -a assets site/assets
           touch site/.nojekyll
-          test -s site/index.html
-          test -s site/assets/hero-banner.png
-
-          # Publish the extracted application files and banner into the repository root.
-          if [ -e assets ] && [ ! -d assets ]; then rm -f assets; fi
-          for item in "$APP_DIR"/* "$APP_DIR"/.[!.]*; do
-            [ -e "$item" ] || continue
-            case "$(basename "$item")" in
-              README.md|CONTRIBUTING.md|.github) continue ;;
-            esac
-            cp -a "$item" .
-          done
-          mkdir -p assets
-          cp "$BANNER" assets/hero-banner.png
-
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A index.html assets
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: publish application source and hero banner"
-            git push
-          fi
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
