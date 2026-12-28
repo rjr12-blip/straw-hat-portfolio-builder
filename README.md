@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="https://rjr12-blip.github.io/straw-hat-portfolio-builder/assets/hero-banner.png" alt="Straw Hat Portfolio Builder banner" width="100%" />
+<img src="https://rjr12-blip.github.io/straw-hat-portfolio-builder/assets/hero-banner.png" alt="Straw Hat Portfolio Builder banner" width="520" />
 
 # ⚓ Straw Hat Portfolio Builder
 
