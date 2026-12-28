@@ -6,7 +6,7 @@
 
 A free, browser-based portfolio builder with live preview, multiple visual themes, and PDF CV export — inspired by the spirit of adventure.
 
-**[Repository](https://github.com/rjr12-blip/straw-hat-portfolio-builder)** · **[Live demo — pending deployment](https://rjr12-blip.github.io/straw-hat-portfolio-builder/)** · **[Getting started](#getting-started)**
+**[Repository](https://github.com/rjr12-blip/straw-hat-portfolio-builder)** · **[Live demo — not published yet](https://rjr12-blip.github.io/straw-hat-portfolio-builder/)** · **[Getting started](#getting-started)**
 
 ![HTML5](https://img.shields.io/badge/HTML5-vanilla-orange?logo=html5&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-vanilla-yellow?logo=javascript&logoColor=111827)
@@ -49,7 +49,7 @@ The intended GitHub Pages address is:
 
 **https://rjr12-blip.github.io/straw-hat-portfolio-builder/**
 
-The link will become active after GitHub Pages is enabled and its first deployment completes.
+**Publishing status:** GitHub Pages is not enabled yet, and the current `index.html` in the repository is still an empty placeholder. The application source must be restored before this demo URL can work.
 
 ### Option 2 — Run it locally
 
@@ -89,11 +89,10 @@ The current application is designed to work locally in your browser. Portfolio i
 
 ```text
 straw-hat-portfolio-builder/
-├── index.html          # Main application
-├── README.md           # Project documentation
-├── CONTRIBUTING.md     # Contribution guidelines
-└── assets/
-    └── hero-banner.png # Repository banner artwork
+├── index.html                              # Main application (source restoration pending)
+├── README.md                               # Project documentation
+├── CONTRIBUTING.md                         # Contribution guidelines
+└── Straw-Hat-Portfolio-Builder-GitHub.zip   # Original project archive
 ```
 
 The application is intentionally lightweight: its interface, styling, and application logic are contained in the main HTML file.
