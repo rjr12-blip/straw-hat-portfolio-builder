@@ -24,6 +24,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@v4
 
+      - name: Identify deployment
+        run: echo "Preparing Straw Hat Portfolio Builder for GitHub Pages"
+
       - name: Extract application archive
         run: |
           set -euo pipefail
