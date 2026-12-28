@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
@@ -60,6 +60,25 @@ jobs:
           touch site/.nojekyll
           test -s site/index.html
           test -s site/assets/hero-banner.png
+
+          # Publish the extracted application files and banner into the repository root.
+          for item in "$APP_DIR"/* "$APP_DIR"/.[!.]*; do
+            [ -e "$item" ] || continue
+            case "$(basename "$item")" in
+              README.md|CONTRIBUTING.md|.github) continue ;;
+            esac
+            cp -a "$item" .
+          done
+          mkdir -p assets
+          cp "$BANNER" assets/hero-banner.png
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A index.html assets
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: publish application source and hero banner"
+            git push
+          fi
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
